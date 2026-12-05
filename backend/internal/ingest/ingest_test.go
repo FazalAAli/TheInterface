@@ -14,6 +14,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"backend/internal/ingest/ingesttest"
 )
 
 func frame(typ byte, payload []byte) []byte {
@@ -148,7 +150,7 @@ func TestFramingRotationEvents(t *testing.T) {
 		t.Fatalf("wavs: %v", ws)
 	}
 	for _, w := range ws {
-		pcm, err := ReadWAV(w)
+		pcm, err := ingesttest.ReadWAV(w)
 		if err != nil || len(pcm) != FrameSamples || pcm[0] != 1 {
 			t.Fatalf("%s: %d samples, %v", w, len(pcm), err)
 		}
@@ -185,7 +187,7 @@ func TestIdleTimeout(t *testing.T) {
 	if ev[1]["info"] != "reset=POWERON" || ev[2]["disconnect"] != "idle timeout" {
 		t.Fatalf("events: %v", ev)
 	}
-	if pcm, err := ReadWAV(wavs(t, dir)[0]); err != nil || len(pcm) != FrameSamples {
+	if pcm, err := ingesttest.ReadWAV(wavs(t, dir)[0]); err != nil || len(pcm) != FrameSamples {
 		t.Fatalf("wav: %d samples, %v", len(pcm), err)
 	}
 }
@@ -202,7 +204,7 @@ func TestHandlerPanics(t *testing.T) {
 		waitFor(t, "events", func() bool { return len(events(t, dir)) == n })
 	}
 	for _, w := range wavs(t, dir) {
-		if pcm, err := ReadWAV(w); err != nil || len(pcm) != 2*FrameSamples {
+		if pcm, err := ingesttest.ReadWAV(w); err != nil || len(pcm) != 2*FrameSamples {
 			t.Fatalf("%s: %d samples, %v", w, len(pcm), err)
 		}
 	}
@@ -221,7 +223,7 @@ func TestSlowHandler(t *testing.T) {
 		ev := events(t, dir)
 		return len(ev) > 0 && ev[len(ev)-1]["disconnect"] != nil
 	})
-	if pcm, _ := ReadWAV(wavs(t, dir)[0]); len(pcm) != n*FrameSamples {
+	if pcm, _ := ingesttest.ReadWAV(wavs(t, dir)[0]); len(pcm) != n*FrameSamples {
 		t.Fatalf("archive has %d samples, want %d", len(pcm), n*FrameSamples)
 	}
 	close(h.block)
@@ -268,7 +270,7 @@ func TestLoopback(t *testing.T) {
 		pcm[i] = int16(i)
 	}
 	t0 := time.Now()
-	err := Feed(context.Background(), addr, pcm, []Press{{5 * time.Second, "long"}, {500 * time.Millisecond, "short"}}, true)
+	err := ingesttest.Feed(context.Background(), addr, pcm, []ingesttest.Press{{At: 5 * time.Second, Kind: "long"}, {At: 500 * time.Millisecond, Kind: "short"}}, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -282,7 +284,7 @@ func TestLoopback(t *testing.T) {
 	if !slices.Equal(h.audio, sent) {
 		t.Fatalf("handler got %d samples, want %d", len(h.audio), len(sent))
 	}
-	if got, _ := ReadWAV(wavs(t, dir)[0]); !slices.Equal(got, sent) {
+	if got, _ := ingesttest.ReadWAV(wavs(t, dir)[0]); !slices.Equal(got, sent) {
 		t.Fatalf("archive has %d samples, want %d", len(got), len(sent))
 	}
 	ev := events(t, dir)

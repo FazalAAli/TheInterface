@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"backend/internal/ingest"
+	"backend/internal/ingest/ingesttest"
 )
 
 func main() {
@@ -30,7 +30,7 @@ func main() {
 		flag.Usage()
 		os.Exit(2)
 	}
-	var presses []ingest.Press
+	var presses []ingesttest.Press
 	for p := range strings.SplitSeq(*press, ",") {
 		if p == "" {
 			continue
@@ -40,15 +40,15 @@ func main() {
 		if err != nil {
 			log.Fatalf("-press %q: %v", p, err)
 		}
-		presses = append(presses, ingest.Press{At: d, Kind: kind})
+		presses = append(presses, ingesttest.Press{At: d, Kind: kind})
 	}
-	pcm, err := ingest.ReadWAV(flag.Arg(0))
+	pcm, err := ingesttest.ReadWAV(flag.Arg(0))
 	if err != nil {
 		log.Fatal(err)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	if err := ingest.Feed(ctx, *addr, pcm, presses, !*fast); err != nil {
+	if err := ingesttest.Feed(ctx, *addr, pcm, presses, !*fast); err != nil {
 		log.Fatal(err)
 	}
 }

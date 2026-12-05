@@ -1,4 +1,7 @@
-package ingest
+// Package ingesttest plays the desk mic for tests and tools: Feed streams PCM to an ingest server
+// using the device wire format, ReadWAV loads 16 kHz mono WAVs. It deliberately does not import
+// ingest, so the protocol here is an independent client implementation the server is tested against.
+package ingesttest
 
 import (
 	"cmp"
@@ -9,6 +12,14 @@ import (
 	"os"
 	"slices"
 	"time"
+)
+
+// Device wire format: [type u8][len u16 LE][payload].
+const (
+	Rate         = 16000
+	FrameSamples = 512
+
+	tAudio, tButton, tInfo = 1, 2, 3
 )
 
 // Press is a button press the fake device sends At this point in the audio.
