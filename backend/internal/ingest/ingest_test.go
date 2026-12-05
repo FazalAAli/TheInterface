@@ -195,10 +195,10 @@ func TestHandlerPanics(t *testing.T) {
 	dir := t.TempDir()
 	addr, _ := start(t, dir, panicky{})
 	for range 2 { // second connection proves the server survived
+		n := len(events(t, dir)) + 4 // connect, info, button, disconnect
 		c := dial(t, addr)
 		c.Write(slices.Concat(frame(tInfo, []byte("hi")), audio, frame(tButton, []byte{1}), audio))
 		c.Close()
-		n := len(events(t, dir)) + 4 // connect, info, button, disconnect
 		waitFor(t, "events", func() bool { return len(events(t, dir)) == n })
 	}
 	for _, w := range wavs(t, dir) {
