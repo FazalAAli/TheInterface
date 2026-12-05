@@ -5,8 +5,8 @@ import (
 
 	"github.com/labstack/echo/v5"
 	// scaffold:region:app-imports:start
-	"context"
 	"backend/internal/db"
+	"context"
 	// scaffold:region:app-imports:end
 )
 
