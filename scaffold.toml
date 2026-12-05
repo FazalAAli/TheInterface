@@ -1,0 +1,1 @@
+features = ["air", "backend", "dockerfile", "frontend", "infra", "sqlite"]

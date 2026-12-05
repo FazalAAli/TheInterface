@@ -1,0 +1,11 @@
+.direnv/
+.env
+
+# scaffold:region:ignore:start
+/backend/server
+node_modules/
+/frontend/build/
+/frontend/.react-router/
+/backend/tmp/
+/backend/*.db
+# scaffold:region:ignore:end
