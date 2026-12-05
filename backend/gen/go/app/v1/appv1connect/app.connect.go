@@ -21,8 +21,8 @@ import (
 const _ = connect.IsAtLeastVersion1_13_0
 
 const (
-	// GreeterServiceName is the fully-qualified name of the GreeterService service.
-	GreeterServiceName = "app.v1.GreeterService"
+	// ListenerServiceName is the fully-qualified name of the ListenerService service.
+	ListenerServiceName = "app.v1.ListenerService"
 )
 
 // These constants are the fully-qualified names of the RPCs defined in this package. They're
@@ -33,76 +33,280 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// GreeterServiceGreetProcedure is the fully-qualified name of the GreeterService's Greet RPC.
-	GreeterServiceGreetProcedure = "/app.v1.GreeterService/Greet"
+	// ListenerServiceGetStatusProcedure is the fully-qualified name of the ListenerService's GetStatus
+	// RPC.
+	ListenerServiceGetStatusProcedure = "/app.v1.ListenerService/GetStatus"
+	// ListenerServiceStreamEventsProcedure is the fully-qualified name of the ListenerService's
+	// StreamEvents RPC.
+	ListenerServiceStreamEventsProcedure = "/app.v1.ListenerService/StreamEvents"
+	// ListenerServiceListSegmentsProcedure is the fully-qualified name of the ListenerService's
+	// ListSegments RPC.
+	ListenerServiceListSegmentsProcedure = "/app.v1.ListenerService/ListSegments"
+	// ListenerServiceListCommandsProcedure is the fully-qualified name of the ListenerService's
+	// ListCommands RPC.
+	ListenerServiceListCommandsProcedure = "/app.v1.ListenerService/ListCommands"
+	// ListenerServiceListMeetingsProcedure is the fully-qualified name of the ListenerService's
+	// ListMeetings RPC.
+	ListenerServiceListMeetingsProcedure = "/app.v1.ListenerService/ListMeetings"
+	// ListenerServiceGetMeetingProcedure is the fully-qualified name of the ListenerService's
+	// GetMeeting RPC.
+	ListenerServiceGetMeetingProcedure = "/app.v1.ListenerService/GetMeeting"
+	// ListenerServiceStartMeetingProcedure is the fully-qualified name of the ListenerService's
+	// StartMeeting RPC.
+	ListenerServiceStartMeetingProcedure = "/app.v1.ListenerService/StartMeeting"
+	// ListenerServiceEndMeetingProcedure is the fully-qualified name of the ListenerService's
+	// EndMeeting RPC.
+	ListenerServiceEndMeetingProcedure = "/app.v1.ListenerService/EndMeeting"
 )
 
-// GreeterServiceClient is a client for the app.v1.GreeterService service.
-type GreeterServiceClient interface {
-	Greet(context.Context, *connect.Request[v1.GreetRequest]) (*connect.Response[v1.GreetResponse], error)
+// ListenerServiceClient is a client for the app.v1.ListenerService service.
+type ListenerServiceClient interface {
+	GetStatus(context.Context, *connect.Request[v1.GetStatusRequest]) (*connect.Response[v1.GetStatusResponse], error)
+	StreamEvents(context.Context, *connect.Request[v1.StreamEventsRequest]) (*connect.ServerStreamForClient[v1.StreamEventsResponse], error)
+	ListSegments(context.Context, *connect.Request[v1.ListSegmentsRequest]) (*connect.Response[v1.ListSegmentsResponse], error)
+	ListCommands(context.Context, *connect.Request[v1.ListCommandsRequest]) (*connect.Response[v1.ListCommandsResponse], error)
+	ListMeetings(context.Context, *connect.Request[v1.ListMeetingsRequest]) (*connect.Response[v1.ListMeetingsResponse], error)
+	GetMeeting(context.Context, *connect.Request[v1.GetMeetingRequest]) (*connect.Response[v1.GetMeetingResponse], error)
+	StartMeeting(context.Context, *connect.Request[v1.StartMeetingRequest]) (*connect.Response[v1.StartMeetingResponse], error)
+	EndMeeting(context.Context, *connect.Request[v1.EndMeetingRequest]) (*connect.Response[v1.EndMeetingResponse], error)
 }
 
-// NewGreeterServiceClient constructs a client for the app.v1.GreeterService service. By default, it
-// uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and sends
-// uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or
-// connect.WithGRPCWeb() options.
+// NewListenerServiceClient constructs a client for the app.v1.ListenerService service. By default,
+// it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and
+// sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC()
+// or connect.WithGRPCWeb() options.
 //
 // The URL supplied here should be the base URL for the Connect or gRPC server (for example,
 // http://api.acme.com or https://acme.com/grpc).
-func NewGreeterServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) GreeterServiceClient {
+func NewListenerServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) ListenerServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
-	greeterServiceMethods := v1.File_app_v1_app_proto.Services().ByName("GreeterService").Methods()
-	return &greeterServiceClient{
-		greet: connect.NewClient[v1.GreetRequest, v1.GreetResponse](
+	listenerServiceMethods := v1.File_app_v1_app_proto.Services().ByName("ListenerService").Methods()
+	return &listenerServiceClient{
+		getStatus: connect.NewClient[v1.GetStatusRequest, v1.GetStatusResponse](
 			httpClient,
-			baseURL+GreeterServiceGreetProcedure,
-			connect.WithSchema(greeterServiceMethods.ByName("Greet")),
+			baseURL+ListenerServiceGetStatusProcedure,
+			connect.WithSchema(listenerServiceMethods.ByName("GetStatus")),
+			connect.WithClientOptions(opts...),
+		),
+		streamEvents: connect.NewClient[v1.StreamEventsRequest, v1.StreamEventsResponse](
+			httpClient,
+			baseURL+ListenerServiceStreamEventsProcedure,
+			connect.WithSchema(listenerServiceMethods.ByName("StreamEvents")),
+			connect.WithClientOptions(opts...),
+		),
+		listSegments: connect.NewClient[v1.ListSegmentsRequest, v1.ListSegmentsResponse](
+			httpClient,
+			baseURL+ListenerServiceListSegmentsProcedure,
+			connect.WithSchema(listenerServiceMethods.ByName("ListSegments")),
+			connect.WithClientOptions(opts...),
+		),
+		listCommands: connect.NewClient[v1.ListCommandsRequest, v1.ListCommandsResponse](
+			httpClient,
+			baseURL+ListenerServiceListCommandsProcedure,
+			connect.WithSchema(listenerServiceMethods.ByName("ListCommands")),
+			connect.WithClientOptions(opts...),
+		),
+		listMeetings: connect.NewClient[v1.ListMeetingsRequest, v1.ListMeetingsResponse](
+			httpClient,
+			baseURL+ListenerServiceListMeetingsProcedure,
+			connect.WithSchema(listenerServiceMethods.ByName("ListMeetings")),
+			connect.WithClientOptions(opts...),
+		),
+		getMeeting: connect.NewClient[v1.GetMeetingRequest, v1.GetMeetingResponse](
+			httpClient,
+			baseURL+ListenerServiceGetMeetingProcedure,
+			connect.WithSchema(listenerServiceMethods.ByName("GetMeeting")),
+			connect.WithClientOptions(opts...),
+		),
+		startMeeting: connect.NewClient[v1.StartMeetingRequest, v1.StartMeetingResponse](
+			httpClient,
+			baseURL+ListenerServiceStartMeetingProcedure,
+			connect.WithSchema(listenerServiceMethods.ByName("StartMeeting")),
+			connect.WithClientOptions(opts...),
+		),
+		endMeeting: connect.NewClient[v1.EndMeetingRequest, v1.EndMeetingResponse](
+			httpClient,
+			baseURL+ListenerServiceEndMeetingProcedure,
+			connect.WithSchema(listenerServiceMethods.ByName("EndMeeting")),
 			connect.WithClientOptions(opts...),
 		),
 	}
 }
 
-// greeterServiceClient implements GreeterServiceClient.
-type greeterServiceClient struct {
-	greet *connect.Client[v1.GreetRequest, v1.GreetResponse]
+// listenerServiceClient implements ListenerServiceClient.
+type listenerServiceClient struct {
+	getStatus    *connect.Client[v1.GetStatusRequest, v1.GetStatusResponse]
+	streamEvents *connect.Client[v1.StreamEventsRequest, v1.StreamEventsResponse]
+	listSegments *connect.Client[v1.ListSegmentsRequest, v1.ListSegmentsResponse]
+	listCommands *connect.Client[v1.ListCommandsRequest, v1.ListCommandsResponse]
+	listMeetings *connect.Client[v1.ListMeetingsRequest, v1.ListMeetingsResponse]
+	getMeeting   *connect.Client[v1.GetMeetingRequest, v1.GetMeetingResponse]
+	startMeeting *connect.Client[v1.StartMeetingRequest, v1.StartMeetingResponse]
+	endMeeting   *connect.Client[v1.EndMeetingRequest, v1.EndMeetingResponse]
 }
 
-// Greet calls app.v1.GreeterService.Greet.
-func (c *greeterServiceClient) Greet(ctx context.Context, req *connect.Request[v1.GreetRequest]) (*connect.Response[v1.GreetResponse], error) {
-	return c.greet.CallUnary(ctx, req)
+// GetStatus calls app.v1.ListenerService.GetStatus.
+func (c *listenerServiceClient) GetStatus(ctx context.Context, req *connect.Request[v1.GetStatusRequest]) (*connect.Response[v1.GetStatusResponse], error) {
+	return c.getStatus.CallUnary(ctx, req)
 }
 
-// GreeterServiceHandler is an implementation of the app.v1.GreeterService service.
-type GreeterServiceHandler interface {
-	Greet(context.Context, *connect.Request[v1.GreetRequest]) (*connect.Response[v1.GreetResponse], error)
+// StreamEvents calls app.v1.ListenerService.StreamEvents.
+func (c *listenerServiceClient) StreamEvents(ctx context.Context, req *connect.Request[v1.StreamEventsRequest]) (*connect.ServerStreamForClient[v1.StreamEventsResponse], error) {
+	return c.streamEvents.CallServerStream(ctx, req)
 }
 
-// NewGreeterServiceHandler builds an HTTP handler from the service implementation. It returns the
+// ListSegments calls app.v1.ListenerService.ListSegments.
+func (c *listenerServiceClient) ListSegments(ctx context.Context, req *connect.Request[v1.ListSegmentsRequest]) (*connect.Response[v1.ListSegmentsResponse], error) {
+	return c.listSegments.CallUnary(ctx, req)
+}
+
+// ListCommands calls app.v1.ListenerService.ListCommands.
+func (c *listenerServiceClient) ListCommands(ctx context.Context, req *connect.Request[v1.ListCommandsRequest]) (*connect.Response[v1.ListCommandsResponse], error) {
+	return c.listCommands.CallUnary(ctx, req)
+}
+
+// ListMeetings calls app.v1.ListenerService.ListMeetings.
+func (c *listenerServiceClient) ListMeetings(ctx context.Context, req *connect.Request[v1.ListMeetingsRequest]) (*connect.Response[v1.ListMeetingsResponse], error) {
+	return c.listMeetings.CallUnary(ctx, req)
+}
+
+// GetMeeting calls app.v1.ListenerService.GetMeeting.
+func (c *listenerServiceClient) GetMeeting(ctx context.Context, req *connect.Request[v1.GetMeetingRequest]) (*connect.Response[v1.GetMeetingResponse], error) {
+	return c.getMeeting.CallUnary(ctx, req)
+}
+
+// StartMeeting calls app.v1.ListenerService.StartMeeting.
+func (c *listenerServiceClient) StartMeeting(ctx context.Context, req *connect.Request[v1.StartMeetingRequest]) (*connect.Response[v1.StartMeetingResponse], error) {
+	return c.startMeeting.CallUnary(ctx, req)
+}
+
+// EndMeeting calls app.v1.ListenerService.EndMeeting.
+func (c *listenerServiceClient) EndMeeting(ctx context.Context, req *connect.Request[v1.EndMeetingRequest]) (*connect.Response[v1.EndMeetingResponse], error) {
+	return c.endMeeting.CallUnary(ctx, req)
+}
+
+// ListenerServiceHandler is an implementation of the app.v1.ListenerService service.
+type ListenerServiceHandler interface {
+	GetStatus(context.Context, *connect.Request[v1.GetStatusRequest]) (*connect.Response[v1.GetStatusResponse], error)
+	StreamEvents(context.Context, *connect.Request[v1.StreamEventsRequest], *connect.ServerStream[v1.StreamEventsResponse]) error
+	ListSegments(context.Context, *connect.Request[v1.ListSegmentsRequest]) (*connect.Response[v1.ListSegmentsResponse], error)
+	ListCommands(context.Context, *connect.Request[v1.ListCommandsRequest]) (*connect.Response[v1.ListCommandsResponse], error)
+	ListMeetings(context.Context, *connect.Request[v1.ListMeetingsRequest]) (*connect.Response[v1.ListMeetingsResponse], error)
+	GetMeeting(context.Context, *connect.Request[v1.GetMeetingRequest]) (*connect.Response[v1.GetMeetingResponse], error)
+	StartMeeting(context.Context, *connect.Request[v1.StartMeetingRequest]) (*connect.Response[v1.StartMeetingResponse], error)
+	EndMeeting(context.Context, *connect.Request[v1.EndMeetingRequest]) (*connect.Response[v1.EndMeetingResponse], error)
+}
+
+// NewListenerServiceHandler builds an HTTP handler from the service implementation. It returns the
 // path on which to mount the handler and the handler itself.
 //
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
-func NewGreeterServiceHandler(svc GreeterServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	greeterServiceMethods := v1.File_app_v1_app_proto.Services().ByName("GreeterService").Methods()
-	greeterServiceGreetHandler := connect.NewUnaryHandler(
-		GreeterServiceGreetProcedure,
-		svc.Greet,
-		connect.WithSchema(greeterServiceMethods.ByName("Greet")),
+func NewListenerServiceHandler(svc ListenerServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	listenerServiceMethods := v1.File_app_v1_app_proto.Services().ByName("ListenerService").Methods()
+	listenerServiceGetStatusHandler := connect.NewUnaryHandler(
+		ListenerServiceGetStatusProcedure,
+		svc.GetStatus,
+		connect.WithSchema(listenerServiceMethods.ByName("GetStatus")),
 		connect.WithHandlerOptions(opts...),
 	)
-	return "/app.v1.GreeterService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	listenerServiceStreamEventsHandler := connect.NewServerStreamHandler(
+		ListenerServiceStreamEventsProcedure,
+		svc.StreamEvents,
+		connect.WithSchema(listenerServiceMethods.ByName("StreamEvents")),
+		connect.WithHandlerOptions(opts...),
+	)
+	listenerServiceListSegmentsHandler := connect.NewUnaryHandler(
+		ListenerServiceListSegmentsProcedure,
+		svc.ListSegments,
+		connect.WithSchema(listenerServiceMethods.ByName("ListSegments")),
+		connect.WithHandlerOptions(opts...),
+	)
+	listenerServiceListCommandsHandler := connect.NewUnaryHandler(
+		ListenerServiceListCommandsProcedure,
+		svc.ListCommands,
+		connect.WithSchema(listenerServiceMethods.ByName("ListCommands")),
+		connect.WithHandlerOptions(opts...),
+	)
+	listenerServiceListMeetingsHandler := connect.NewUnaryHandler(
+		ListenerServiceListMeetingsProcedure,
+		svc.ListMeetings,
+		connect.WithSchema(listenerServiceMethods.ByName("ListMeetings")),
+		connect.WithHandlerOptions(opts...),
+	)
+	listenerServiceGetMeetingHandler := connect.NewUnaryHandler(
+		ListenerServiceGetMeetingProcedure,
+		svc.GetMeeting,
+		connect.WithSchema(listenerServiceMethods.ByName("GetMeeting")),
+		connect.WithHandlerOptions(opts...),
+	)
+	listenerServiceStartMeetingHandler := connect.NewUnaryHandler(
+		ListenerServiceStartMeetingProcedure,
+		svc.StartMeeting,
+		connect.WithSchema(listenerServiceMethods.ByName("StartMeeting")),
+		connect.WithHandlerOptions(opts...),
+	)
+	listenerServiceEndMeetingHandler := connect.NewUnaryHandler(
+		ListenerServiceEndMeetingProcedure,
+		svc.EndMeeting,
+		connect.WithSchema(listenerServiceMethods.ByName("EndMeeting")),
+		connect.WithHandlerOptions(opts...),
+	)
+	return "/app.v1.ListenerService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case GreeterServiceGreetProcedure:
-			greeterServiceGreetHandler.ServeHTTP(w, r)
+		case ListenerServiceGetStatusProcedure:
+			listenerServiceGetStatusHandler.ServeHTTP(w, r)
+		case ListenerServiceStreamEventsProcedure:
+			listenerServiceStreamEventsHandler.ServeHTTP(w, r)
+		case ListenerServiceListSegmentsProcedure:
+			listenerServiceListSegmentsHandler.ServeHTTP(w, r)
+		case ListenerServiceListCommandsProcedure:
+			listenerServiceListCommandsHandler.ServeHTTP(w, r)
+		case ListenerServiceListMeetingsProcedure:
+			listenerServiceListMeetingsHandler.ServeHTTP(w, r)
+		case ListenerServiceGetMeetingProcedure:
+			listenerServiceGetMeetingHandler.ServeHTTP(w, r)
+		case ListenerServiceStartMeetingProcedure:
+			listenerServiceStartMeetingHandler.ServeHTTP(w, r)
+		case ListenerServiceEndMeetingProcedure:
+			listenerServiceEndMeetingHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
 	})
 }
 
-// UnimplementedGreeterServiceHandler returns CodeUnimplemented from all methods.
-type UnimplementedGreeterServiceHandler struct{}
+// UnimplementedListenerServiceHandler returns CodeUnimplemented from all methods.
+type UnimplementedListenerServiceHandler struct{}
 
-func (UnimplementedGreeterServiceHandler) Greet(context.Context, *connect.Request[v1.GreetRequest]) (*connect.Response[v1.GreetResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.GreeterService.Greet is not implemented"))
+func (UnimplementedListenerServiceHandler) GetStatus(context.Context, *connect.Request[v1.GetStatusRequest]) (*connect.Response[v1.GetStatusResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.ListenerService.GetStatus is not implemented"))
+}
+
+func (UnimplementedListenerServiceHandler) StreamEvents(context.Context, *connect.Request[v1.StreamEventsRequest], *connect.ServerStream[v1.StreamEventsResponse]) error {
+	return connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.ListenerService.StreamEvents is not implemented"))
+}
+
+func (UnimplementedListenerServiceHandler) ListSegments(context.Context, *connect.Request[v1.ListSegmentsRequest]) (*connect.Response[v1.ListSegmentsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.ListenerService.ListSegments is not implemented"))
+}
+
+func (UnimplementedListenerServiceHandler) ListCommands(context.Context, *connect.Request[v1.ListCommandsRequest]) (*connect.Response[v1.ListCommandsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.ListenerService.ListCommands is not implemented"))
+}
+
+func (UnimplementedListenerServiceHandler) ListMeetings(context.Context, *connect.Request[v1.ListMeetingsRequest]) (*connect.Response[v1.ListMeetingsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.ListenerService.ListMeetings is not implemented"))
+}
+
+func (UnimplementedListenerServiceHandler) GetMeeting(context.Context, *connect.Request[v1.GetMeetingRequest]) (*connect.Response[v1.GetMeetingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.ListenerService.GetMeeting is not implemented"))
+}
+
+func (UnimplementedListenerServiceHandler) StartMeeting(context.Context, *connect.Request[v1.StartMeetingRequest]) (*connect.Response[v1.StartMeetingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.ListenerService.StartMeeting is not implemented"))
+}
+
+func (UnimplementedListenerServiceHandler) EndMeeting(context.Context, *connect.Request[v1.EndMeetingRequest]) (*connect.Response[v1.EndMeetingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.ListenerService.EndMeeting is not implemented"))
 }

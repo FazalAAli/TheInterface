@@ -4,17 +4,122 @@ package app.v1;
 
 option go_package = "backend/gen/go/app/v1;appv1";
 
-message GreetRequest {
-  string name = 1;
+// All times are unix milliseconds; 0 means unset.
+
+message Segment {
+  int64 id = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+  string text = 4;
+  string speaker = 5; // "me" | "other" | "" (unknown)
+  int64 meeting_id = 6;
 }
 
-message GreetResponse {
-  string greeting = 1;
+message Command {
+  int64 id = 1;
+  int64 ts_ms = 2;
+  string text = 3;
+  int64 segment_id = 4;
+  string status = 5; // heard | done | noop | failed
 }
 
-service GreeterService {
-  rpc Greet(GreetRequest) returns (GreetResponse);
+message Meeting {
+  int64 id = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+  string source = 4; // button | voice | web
+  string status = 5; // recording | processing | done | failed
+  string title = 6;
 }
 
-// scaffold:region:proto-defs:start
-// scaffold:region:proto-defs:end
+message ActionItem {
+  string owner = 1; // "me" | name | "unassigned"
+  string text = 2;
+  string due = 3;
+}
+
+message Status {
+  bool device_connected = 1;
+  string device_remote = 2;
+  string device_info = 3;
+  int64 device_seen_ms = 4;
+  int64 meeting_id = 5; // 0 = no meeting recording
+}
+
+// Live update; the row it names is in the DB. Mirrors brain.Event.
+message Event {
+  string kind = 1; // segment | command | meeting | device
+  int64 id = 2;
+  int64 time_ms = 3;
+  string text = 4;
+  string status = 5;
+}
+
+message GetStatusRequest {}
+message GetStatusResponse {
+  Status status = 1;
+}
+
+message StreamEventsRequest {}
+message StreamEventsResponse {
+  Event event = 1;
+}
+
+message ListSegmentsRequest {
+  int64 before_id = 1; // 0 = newest
+  int32 limit = 2; // default 200
+  int64 meeting_id = 3; // 0 = all
+}
+message ListSegmentsResponse {
+  repeated Segment segments = 1; // newest first
+}
+
+message ListCommandsRequest {
+  int64 before_id = 1;
+  int32 limit = 2;
+}
+message ListCommandsResponse {
+  repeated Command commands = 1; // newest first
+}
+
+message ListMeetingsRequest {
+  int64 before_id = 1;
+  int32 limit = 2;
+}
+message ListMeetingsResponse {
+  repeated Meeting meetings = 1; // newest first
+}
+
+message GetMeetingRequest {
+  int64 id = 1;
+}
+message GetMeetingResponse {
+  Meeting meeting = 1;
+  repeated string summary = 2;
+  repeated string decisions = 3;
+  repeated ActionItem action_items = 4;
+  string note_md = 5;
+  string transcript = 6; // final transcript, empty until processed
+  repeated Segment segments = 7; // live segments, oldest first
+}
+
+message StartMeetingRequest {}
+message StartMeetingResponse {
+  bool started = 1; // false if one was already recording
+}
+
+message EndMeetingRequest {}
+message EndMeetingResponse {
+  bool ended = 1; // false if none was recording
+}
+
+service ListenerService {
+  rpc GetStatus(GetStatusRequest) returns (GetStatusResponse);
+  rpc StreamEvents(StreamEventsRequest) returns (stream StreamEventsResponse);
+  rpc ListSegments(ListSegmentsRequest) returns (ListSegmentsResponse);
+  rpc ListCommands(ListCommandsRequest) returns (ListCommandsResponse);
+  rpc ListMeetings(ListMeetingsRequest) returns (ListMeetingsResponse);
+  rpc GetMeeting(GetMeetingRequest) returns (GetMeetingResponse);
+  rpc StartMeeting(StartMeetingRequest) returns (StartMeetingResponse);
+  rpc EndMeeting(EndMeetingRequest) returns (EndMeetingResponse);
+}
