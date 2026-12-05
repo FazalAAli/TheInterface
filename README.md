@@ -15,8 +15,27 @@ A monorepo wired together by `scaffold`, in a Nix devshell.
 ```bash
 direnv allow      # or: nix develop
 just install      # frontend deps
-just dev          # backend (:8000) + frontend
+just models       # whisper small.en + large-v3-turbo + Silero VAD into backend/models (~1.1 GB)
+just dev          # backend (:8000, device :8081) + frontend (:3000)
 ```
+
+No desk mic? Stream a recording (16 kHz mono WAV) as one:
+`cd backend && go run ./cmd/fakedevice -press 1s=short meeting.wav`.
+
+## Configuration
+
+`backend/.env` (gitignored) or the environment; paths are relative to `backend/`.
+
+| Variable | Default | |
+|---|---|---|
+| `PORT` | `8000` | web API |
+| `DEVICE_ADDR` | `:8081` | TCP address the desk mic connects to |
+| `DATA_DIR` | `data` | `archive/` (raw audio), `meetings/`, database |
+| `DATABASE_URL` | `$DATA_DIR/listener.db` | SQLite file |
+| `LIVE_MODEL` | `models/ggml-small.en-q8_0.bin` | live transcription |
+| `MEETING_MODEL` | `models/ggml-large-v3-turbo-q8_0.bin` | meeting transcript, loaded on first meeting |
+| `VAD_MODEL` | `models/silero_vad.onnx` | speech detection |
+| `OPENROUTER_API_KEY` | | meeting notes; without it meetings keep only the transcript |
 
 ## Tasks
 

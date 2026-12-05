@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-	"os"
+	"strings"
 
 	"backend/migrations"
 
@@ -17,13 +17,17 @@ import (
 // this package rather than the concrete driver type.
 type Pool = sql.DB
 
-// New opens a SQLite handle from DATABASE_URL and verifies it with a ping.
-func New(ctx context.Context) (*Pool, error) {
-	dsn := os.Getenv("DATABASE_URL")
+// New opens a SQLite file in WAL mode with a busy timeout (the transcription worker, meeting
+// finalizers and the web API write concurrently) and verifies it with a ping.
+func New(ctx context.Context, dsn string) (*Pool, error) {
 	if dsn == "" {
 		return nil, fmt.Errorf("DATABASE_URL is not set")
 	}
-	conn, err := sql.Open("sqlite", dsn)
+	sep := "?"
+	if strings.Contains(dsn, "?") {
+		sep = "&"
+	}
+	conn, err := sql.Open("sqlite", dsn+sep+"_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)")
 	if err != nil {
 		return nil, fmt.Errorf("opening database: %w", err)
 	}

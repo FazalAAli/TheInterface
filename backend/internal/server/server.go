@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"backend/internal/app"
+	"backend/internal/service"
 
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
@@ -22,7 +23,7 @@ func Run(a *app.App) error {
 	// scaffold:region:server-middleware:start
 	// scaffold:region:server-middleware:end
 
-	// service.NewListener(a.DB, live).Mount(e) arrives with the brain wiring PR.
+	service.NewListener(a.DB, a.Listener).Mount(e)
 	for _, m := range a.Mounts {
 		m(e)
 	}
