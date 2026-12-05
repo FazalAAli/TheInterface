@@ -9,3 +9,4 @@ node_modules/
 /backend/tmp/
 /backend/*.db
 # scaffold:region:ignore:end
+/backend/models/

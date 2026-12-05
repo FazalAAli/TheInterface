@@ -54,3 +54,15 @@ db-migrate:
 db-migrate-new name:
     cd backend && goose -dir migrations create {{name}} sql
 # scaffold:region:recipes:end
+
+# Download speech models into backend/models (whisper ggml q8_0 + Silero VAD onnx)
+models:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mkdir -p backend/models && cd backend/models
+    get() { [ -s "$1" ] || { curl -fL --retry 3 -o "$1.part" "$2" && mv "$1.part" "$1"; }; }
+    hf=https://huggingface.co/ggerganov/whisper.cpp/resolve/main
+    get ggml-small.en-q8_0.bin "$hf/ggml-small.en-q8_0.bin"
+    get ggml-large-v3-turbo-q8_0.bin "$hf/ggml-large-v3-turbo-q8_0.bin"
+    get silero_vad.onnx https://github.com/snakers4/silero-vad/raw/v6.2.3/src/silero_vad/data/silero_vad.onnx
+    ls -lh
