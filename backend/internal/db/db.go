@@ -6,6 +6,10 @@ import (
 	"fmt"
 	"os"
 
+	"backend/migrations"
+
+	"github.com/pressly/goose/v3"
+
 	_ "modernc.org/sqlite"
 )
 
@@ -28,4 +32,15 @@ func New(ctx context.Context) (*Pool, error) {
 		return nil, fmt.Errorf("pinging database: %w", err)
 	}
 	return conn, nil
+}
+
+// Migrate applies all pending goose migrations. Used at startup and by tests
+// (sql.Open("sqlite", ":memory:") + SetMaxOpenConns(1) + Migrate).
+func Migrate(conn *Pool) error {
+	goose.SetBaseFS(migrations.FS)
+	goose.SetLogger(goose.NopLogger())
+	if err := goose.SetDialect("sqlite3"); err != nil {
+		return err
+	}
+	return goose.Up(conn, ".")
 }
