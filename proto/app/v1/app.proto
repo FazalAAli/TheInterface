@@ -48,7 +48,7 @@ message Status {
 
 // Live update; the row it names is in the DB. Mirrors brain.Event.
 message Event {
-  string kind = 1; // segment | command | meeting | device
+  string kind = 1; // ready (first message, once subscribed) | segment | command | meeting | device
   int64 id = 2;
   int64 time_ms = 3;
   string text = 4;

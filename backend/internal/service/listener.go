@@ -59,6 +59,10 @@ func (l *Listener) GetStatus(context.Context, *connect.Request[appv1.GetStatusRe
 func (l *Listener) StreamEvents(ctx context.Context, _ *connect.Request[appv1.StreamEventsRequest], stream *connect.ServerStream[appv1.StreamEventsResponse]) error {
 	ch, cancel := l.live.Subscribe()
 	defer cancel()
+	// "ready" tells the client it is subscribed, so a snapshot loaded after it misses nothing.
+	if err := stream.Send(&appv1.StreamEventsResponse{Event: &appv1.Event{Kind: "ready"}}); err != nil {
+		return err
+	}
 	for {
 		select {
 		case <-ctx.Done():

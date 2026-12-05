@@ -216,7 +216,7 @@ export const StatusSchema: GenMessage<Status> = /*@__PURE__*/
  */
 export type Event = Message<"app.v1.Event"> & {
   /**
-   * segment | command | meeting | device
+   * ready (first message, once subscribed) | segment | command | meeting | device
    *
    * @generated from field: string kind = 1;
    */

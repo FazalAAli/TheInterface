@@ -138,6 +138,9 @@ func TestStreamEvents(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if !stream.Receive() || stream.Msg().Event.Kind != "ready" {
+		t.Fatalf("want ready first: %v", stream.Err())
+	}
 	if !stream.Receive() {
 		t.Fatal(stream.Err())
 	}

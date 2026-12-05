@@ -69,18 +69,35 @@ export default function Live() {
     const ac = new AbortController();
     (async () => {
       while (!ac.signal.aborted) {
+        // Subscribe first (the server's "ready" event confirms it), buffer events while the
+        // snapshot loads, then replay them on top; upsert dedupes by kind+id.
+        const attempt = new AbortController();
+        const signal = AbortSignal.any([ac.signal, attempt.signal]);
+        let pump: Promise<void> | undefined;
         try {
-          // ponytail: events between the snapshot and the stream opening can be missed; upsert dedupes the overlap.
+          const it = client.streamEvents({}, { signal })[Symbol.asyncIterator]();
+          const first = await it.next();
+          if (first.done || first.value.event?.kind !== "ready") throw new Error("stream closed before ready");
+          let buffer: Event[] | null = [];
+          pump = (async () => {
+            for (let r = await it.next(); !r.done; r = await it.next()) {
+              const ev = r.value.event;
+              if (ev) buffer ? buffer.push(ev) : apply(ev);
+            }
+          })();
           const snap = await snapshot();
           setStatus(snap.status);
           setEntries(snap.entries);
+          buffer.forEach(apply);
+          buffer = null;
           setConnected(true);
           setError("");
-          for await (const res of client.streamEvents({}, { signal: ac.signal })) {
-            if (res.event) apply(res.event);
-          }
+          await pump;
         } catch (e) {
           if (!ac.signal.aborted) setError(e instanceof Error ? e.message : String(e));
+        } finally {
+          attempt.abort();
+          pump?.catch(() => {});
         }
         setConnected(false);
         await new Promise((r) => setTimeout(r, 3000));
