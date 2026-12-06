@@ -17,7 +17,7 @@
         devShells.default = pkgs.mkShell {
           packages = [
             # scaffold:region:devshell-packages:start
-            pkgs.go_1_25
+            pkgs.go_1_26
             pkgs.buf
             pkgs.bun
             pkgs.just
