@@ -26,7 +26,13 @@
             pkgs.goose
             pkgs.sqlite
             # scaffold:region:devshell-packages:end
+            # speech: whisper.cpp via cgo (pkg-config), Silero VAD via onnxruntime (dlopen'd)
+            pkgs.pkg-config
+            pkgs.whisper-cpp
+            pkgs.onnxruntime
           ];
+          CGO_ENABLED = "1";
+          ONNXRUNTIME_LIB = "${pkgs.onnxruntime}/lib/libonnxruntime.so";
           shellHook = ''
             echo "Dev shell ready. Run 'just' to see available tasks."
           '';
